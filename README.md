@@ -1,9 +1,3 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/mark-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/mark.svg">
-  <img alt="softspace" src="assets/mark.svg" width="112">
-</picture>
-
 # softspace
 
 Boundary-locked reversible state spaces, quotient spine execution, and verifiable cavity memory.
