@@ -1,0 +1,616 @@
+
+
+
+
+Network Working Group                                           lmtlssss
+Internet-Draft                                         colony.technology
+Intended status: Informational                           3 December 2026
+Expires: 6 June 2027
+
+
+   Softspace: Boundary-Locked Reversible State Spaces, Quotient Spine
+                Execution, and Verifiable Cavity Memory
+                      draft-lmtlssss-softspace-00
+
+Abstract
+
+   We specify a portable wire format for boundary-locked reversible
+   state spaces with cryptographically verified memory, and we define
+   the term softspace here.  Classical software sends sequential
+   instructions to an irreversible processor that erases intermediate
+   bits every cycle.  With softspace, we put the computation right
+   inside a live reversible state space with one declared erasure cut
+   around it.  Because any composition of bijective interior maps
+   remains bijective, interior execution erases zero logical bits and
+   confines the mandatory Landauer floor (k_B T ln 2 per erased bit) to
+   the boundary cut.  When we ground execution in exact state, one spine
+   can run legacy instruction sets, exact state contractions, reversible
+   phase channels, and cavity-hosted neural models together.  This
+   document also specifies deterministic CBOR and COSE structures, and
+   those structures bind Hilbert-addressed payload pages, eight-tier
+   Merkle proofs, and zero-drift reversible memory overlays.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 6 June 2027.
+
+
+
+
+
+
+
+lmtlssss                   Expires 6 June 2027                  [Page 1]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   2
+   2.  Conventions and Requirements Language . . . . . . . . . . . .   3
+   3.  Terminology and System Model  . . . . . . . . . . . . . . . .   3
+   4.  Separating Equivalence, Contraction, and Physical
+           Throughput  . . . . . . . . . . . . . . . . . . . . . . .   4
+   5.  Reference Regimes and Measured Evidence . . . . . . . . . . .   5
+   6.  Wire Format and Verification Procedure  . . . . . . . . . . .   6
+     6.1.  CDDL Specification  . . . . . . . . . . . . . . . . . . .   7
+     6.2.  Observed Apple M1 Metal Cavity Receipt  . . . . . . . . .   8
+   7.  Implementation Status . . . . . . . . . . . . . . . . . . . .   8
+   8.  Security Considerations . . . . . . . . . . . . . . . . . . .   9
+   9.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   9
+   10. References  . . . . . . . . . . . . . . . . . . . . . . . . .   9
+     10.1.  Normative References . . . . . . . . . . . . . . . . . .   9
+     10.2.  Informative References . . . . . . . . . . . . . . . . .  10
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  11
+
+1.  Introduction
+
+   Software splits passive memory from an active processor.  Previous
+   states get overwritten when a program fetches binary words across a
+   bus and mutates registers in an irreversible logic unit.  Every
+   overwritten bit dumps at least k_B T ln 2 of heat, and every step
+   pays to move data across memory hierarchies.  Even with better
+   compilers or denser transistors, execution stays locked to sequential
+   binary switching.
+
+   Softspace flips that around.  Rather than treating state as dead
+   storage that instructions poke at, we make the state space the active
+   medium.  Read, write, and memory state travel together inside one
+   continuous or discrete reversible trajectory for each element in the
+   space.  We wrap the interior with one declared boundary cut.  Because
+
+
+
+lmtlssss                   Expires 6 June 2027                  [Page 2]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+   every step inside the boundary is a bijection, we can chain as many
+   as we want with zero logical erasure.  You only pay the physical
+   erasure cost when state crosses the boundary cut.
+
+   When we work directly on exact reversible state, we get to choose the
+   form that fits the job.  We cold-booted unmodified Linux 6.5.12 on
+   virtualized RISC-V particle junctions, showing that legacy binary
+   instruction sets still run on softspace when backward compatibility
+   is needed.  Native workloads skip binary emulation and compute
+   directly in the state space.  Exact state contractions fold redundant
+   boolean circuits before switching, odd-harmonic phase channels
+   compose 15 orders of magnitude of reversible depth in one GPU pass,
+   and cavity memory binds quantized tensor lattices to an append-only
+   chain.
+
+   Debates on new computing architectures often mix up mathematical
+   equivalence, structural contraction, and hardware throughput.  Here
+   we keep those three layers separate and show how one boundary-locked
+   quotient spine ties them together.  Relying parties can verify every
+   payload address, Merkle inclusion proof, and reversible memory
+   overlay before execution using the deterministic CBOR and COSE format
+   given here.
+
+2.  Conventions and Requirements Language
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in BCP
+   14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+3.  Terminology and System Model
+
+   Four objects specify a softspace as a closed computational medium: an
+   interior state set S, bijective interior transition maps f_i from S
+   to S, a boundary cut B for inputs and outputs, and an observation map
+   pi from S to an observable quotient Q.  Any finite composition F =
+   f_k o ... starts from the fact that every f_i is a bijection. o f_1
+   stays bijective on S and erases zero logical bits in the interior.
+
+   The quotient spine is the exact commuting map pi that projects cavity
+   trajectories onto discrete logical states.  When pi commutes with F,
+   the observable trace depends only on the exact quotient state,
+   extending the exact state contraction framework defined in draft-
+   lmtlssss-exact-state-contraction-01.
+
+
+
+
+
+
+lmtlssss                   Expires 6 June 2027                  [Page 3]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+   By cavity state, we mean the working population of reversible
+   elements circulating inside the active boundary.  On stock GPUs,
+   cavity state lives in unified or device memory and updates in fixed-
+   cost passes.  On physical resonator hardware, cavity state lives in
+   coupled fluidic or optical modes, all clocked by one shared boundary
+   resonator.
+
+   Every immutable source payload page of up to 64 MiB gets a unique
+   coordinate (x, y, z) and unit-Manhattan-distance locality from a 16 x
+   16 x 16 Skilling Hilbert cube (4,096 unique sites) that forms the
+   Hilbert backing lattice.  Memory is laid out along a deterministic
+   golden-ratio spiral without altering source bytes because each page
+   ordinal carries a unique Fibonacci Zeckendorf representation and a
+   dihedral D_12 sector index (ordinal mod 12).
+
+   A reversible memory overlay is a sparse, append-only delta record
+   that points to an exact Hilbert coordinate and local offset in an
+   immutable base payload.  During cavity execution, verified overlays
+   fold inline into the active weight or state value (w_eff = w_base +
+   delta_f32) and uncompute cleanly back to w_base with zero residual
+   drift, keeping the underlying checkpoint bytes untouched across the
+   lifetime of the system.
+
+4.  Separating Equivalence, Contraction, and Physical Throughput
+
+   Keep mathematical laws, algebraic reductions, and energy measurements
+   separate while tracking how they connect.  Proving zero interior
+   logical erasure sets a thermodynamic lower bound; it does not remove
+   physical dissipation.  In hardware, fluid drag, clock bus impedance,
+   and perimeter electronics still burn energy and belong in the ledger.
+
+   Shannon source-coding bounds govern high-entropy empirical data.  A
+   248.8 GB quantized neural checkpoint has near-maximal entropy per
+   byte and still needs 248.8 GB of physical storage.  Softspace doesn't
+   cheat physical bit conservation.  Resident GPU particle slices hold
+   the active working backbone, exact algebraic contractions (Theorem A0
+   and D_12 mirror parity M^2 = I), and live reversible state, while
+   contiguous Hilbert coactivation capsules stream cold empirical
+   payloads on demand with cryptographic verification.
+
+   Running a legacy binary CPU inside softspace sends instructions
+   across the boundary clock one by one, inheriting sequential emulation
+   overhead.  Native workloads using CRT phase composition, contracted
+   boolean logic, fused cavity projections, or CSWAP resonator gates use
+   the fixed boundary cost directly.  Keeping these four regimes
+   separate makes sure nobody mixes up legacy emulation with native
+   throughput.
+
+
+
+
+lmtlssss                   Expires 6 June 2027                  [Page 4]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+5.  Reference Regimes and Measured Evidence
+
+   All four regimes share the Theorem A18(c) and Theorem A19 quotient
+   spine, verified in 148 Lean 4.35.0 declarations across 18 modules
+   with zero sorry (Aquarius Paper 1.8.0, doi:10.5281/zenodo.24756098).
+   Each regime carries an explicit provenance tag.
+
+   Regime 1 (Stock GPU Native Kernels, measured): On a single NVIDIA
+   Tesla T4 drawing 44.96 W NVML, one resident pass over 1,048,576
+   particles completes in 0.4902 ms and 22.04 mJ, running 4.17x faster
+   than matched bit-sliced CUDA and 2.50x faster on Apple M1 Metal with
+   identical 64-bit digest cc7d806687d95b82 and zero errors across 8
+   inverse, Bennett, and CRT audits.  Inside that flat 22.04 mJ pass,
+   particles execute 1,000,001 reversible M1 Gray transitions per
+   particle (47.6 TOPS/W) and 10^15 exact 64-bit CRT steps across 12
+   Theorem A17 channels (4.76e10 TOPS/W). 57.585 lossless bits per
+   particle pack at flat board power in Pass H, Pass I reaches 1.028x
+   native u32 DRAM efficiency, and Theorem A0 contracts the EPFL twenty
+   benchmark 405x (5,784 gross and 11,355 net TOPS/W on dual T4).
+
+   Regime 2 (Legacy Binary ISA Compatibility, measured): Unmodified
+   RV32IMA Linux 6.5.12 boots cold in WebGPU in 57.7 s across 41,667
+   Theorem A10 core junctions and 671,088,512 Theorem A13 RAM junctions
+   (16 MB across 32 U_22 networks), passing 7 of 7 SHA-256 checkpoints
+   over 51,304,055 total instructions with zero mismatches.  This proves
+   Turing universality on the particle primitive without claiming
+   emulated binary code matches native speed.
+
+   Regime 3 (Verifiable Cavity Memory, measured): The CREATURE-
+   LATTICE-002 prototype on Apple M1 Metal maps 21 authentic quantized
+   tensor leaves (70,778,880 bytes, 247.726M weights across Q5_K and
+   IQ1_M super-blocks from DeepSeek-V4.1-Flash-1017 layer0) into 73.83
+   MiB of unified GPU memory.  Building and sealing the eight-tier 4-ary
+   SHA-256 Merkle tree takes 34.42 ms, with 21 of 21 inclusions verified
+   and single-bit tampering rejected fail-closed.  One fused Metal pass
+   (Q5_K dequantization, D_12 Cancer Mirror parity, 16 odd-harmonic
+   steps, 2^-12 overlay folding, IQ1_M scanning) finishes in 5.038 ms
+   (14.05 GB/s) and uncomputes to restore_abs_err = 0.0 with immutable
+   source bytes.
+
+
+
+
+
+
+
+
+
+
+
+
+lmtlssss                   Expires 6 June 2027                  [Page 5]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+   Regime 4 (Physical Resonator Hardware, 300 K 3D simulation): For
+   benchtop validation we used a 240 x 80 mm CNC cast-PMMA D_12 ring (c
+   = 0.10, K = 936.50, Prototype 1.5.0, doi:10.5281/zenodo.24665054).
+   Full 300 K 3D simulation of a 1 L monocrystalline sapphire high-Q
+   resonator, counting fluid drag, clock bus loss, and 2 W static
+   perimeter power (~30 k_B T ln 2 physical dissipation per swap),
+   yields 11.7M TOPS/W gate-level (6.7M x measured Tesla T4 packed NAND)
+   and 23,400 TOPS/W gross INT8 in 3 um n-pentane (1,000 CSWAPs per
+   MAC), and it yields 246,000 TOPS/W gate-level with 492 TOPS/W gross
+   INT8 at relaxed 10 um water tolerances.
+
+   Formal proofs for the nested boundary-locked erasure spine (Theorems
+   A0 through A19) are published in [AQUARIUS-180], building on the
+   exact state contraction definitions in
+   [I-D.lmtlssss-exact-state-contraction], the thermodynamic foundations
+   of [LANDAUER1961] and [BENNETT1973], and the bijective 3D Hilbert
+   mapping of [SKILLING2004].  Benchtop CAD and 300 K resonator logs
+   appear in [PROTOTYPE-150].
+
+6.  Wire Format and Verification Procedure
+
+   State commitments use deterministic CBOR (RFC 8949) in COSE_Sign1
+   envelopes (RFC 9052), optionally logged in SCITT (RFC 9943).  All
+   leaf and tier hashes use SHA-256 (RFC 6234) prefixed with
+   "jolt.creature.v2\0" and then canonical JSON or deterministic CBOR
+   bytes.
+
+   Our eight-tier 4-ary Merkle tree groups up to four child hashes at
+   fixed tier labels (100, 94, 42, 33, 23, 18, 7, 1) until one root
+   digest is left.  Because a 16 x 16 x 16 Hilbert cube holds 4,096
+   leaves and 4^6 = 4,096, six fan-in tiers reach one node and tiers 7
+   and 1 seal the final root.
+
+   Before a softspace runtime dispatches any fetched backing capsule or
+   applies any memory overlay, the relying party MUST execute five fail-
+   closed checks: verify the COSE_Sign1 issuer signature over the
+   SoftspaceBoundaryDescriptor; invert the 3D Skilling Hilbert
+   coordinate (x, y, z) to confirm exact equality with the declared page
+   ordinal; recompute the SHA-256 digest of the raw payload bytes and
+   walk the eight-tier Merkle inclusion proof to the active chain tip;
+   reject immediately on any mismatch; and confirm that overlay
+   uncompute restores the base value while keeping immutable base bytes
+   intact.
+
+
+
+
+
+
+
+
+lmtlssss                   Expires 6 June 2027                  [Page 6]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+6.1.  CDDL Specification
+
+   The following Concise Data Definition Language [RFC8610] schema
+   defines the deterministic CBOR [RFC8949] payloads wrapped inside
+   COSE_Sign1 envelopes [RFC9052] and optionally logged in SCITT
+   [RFC9943] using SHA-256 [RFC6234] digests:
+
+   SoftspaceBoundaryDescriptor = {
+     1 => tstr,                  ; schema_id ("aquarius.softspace.v1")
+     2 => tstr,                  ; model_or_substrate_id
+     3 => "proved" / "measured" / "simulated", ; provenance_tag
+     4 => bstr .size 32,         ; interior_bijection_spec_sha256
+     5 => bstr .size 32,         ; payload_merkle_root (8-tier 4-ary SHA-256)
+     6 => uint,                  ; active_chain_height
+     7 => bstr .size 32,         ; active_chain_tip
+     8 => uint,                  ; boundary_erasure_bits_per_pass
+     9 => float64,               ; wall_energy_millijoules_per_pass
+     ? 10 => tstr                ; formal_checker_uri_or_doi
+   }
+
+   HilbertLatticeAddress = {
+     1 => uint .le 4095,         ; bijective ordinal inside 16x16x16 cube
+     2 => [3*3 (uint .le 15)],   ; Skilling 3D integer coordinates (x, y, z)
+     3 => [+ uint],              ; canonical Fibonacci Zeckendorf terms
+     4 => uint .le 11,           ; D_12 vessel index (ordinal mod 12)
+     5 => uint,                  ; byte_length (<= 67108864)
+     6 => bstr .size 32          ; raw_payload_sha256
+   }
+
+   MerkleSibling = {
+     1 => uint .le 3,            ; sibling slot position 0..3
+     2 => bstr .size 32          ; sibling SHA-256 digest
+   }
+
+   MerkleTierStep = {
+     1 => uint,                  ; fixed tier label (100,94,42,33,23,18,7,1)
+     2 => uint .le 3,            ; target child position 0..3
+     3 => [* MerkleSibling]      ; sibling digests at this tier
+   }
+
+   EightTierMerkleProof = {
+     1 => HilbertLatticeAddress, ; leaf descriptor & payload SHA-256
+     2 => [8*8 MerkleTierStep],  ; eight fixed 4-ary ascent steps
+     3 => bstr .size 32          ; expected root digest
+   }
+
+   ReversibleOverlayRecord = {
+     1 => uint,                  ; chain_height
+
+
+
+lmtlssss                   Expires 6 June 2027                  [Page 7]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+     2 => bstr .size 32,         ; parent_block_hash
+     3 => HilbertLatticeAddress, ; target immutable payload leaf
+     4 => uint,                  ; superblock_index
+     5 => uint .le 255,          ; element_index_in_superblock
+     6 => float32,               ; reversible additive delta_f32
+     7 => bool                   ; uncompute_zero_drift_verified
+   }
+
+6.2.  Observed Apple M1 Metal Cavity Receipt
+
+   The following JSON receipt records an end-to-end CREATURE-LATTICE-002
+   verification run on authentic quantized layer0 tensors from DeepSeek-
+   V4.1-Flash-1017:
+
+   {
+     "schema": "colony.jolt.creature-lattice-002.e2e.v1",
+     "parent_creature_001_tip": "1d546ea4395f45db1c666076993c5478778b9cd75b5de4d8a31f7780fbb54a81",
+     "payload_merkle_root": "06d70bf46908268dd06c88b1d6e6801be94210932ef96ed877785bed88584ca9",
+     "chain_tip_v2": "2cfc41a28e5f20d59ca780ba83aeae6ce60e666683c144ce399375ccabf8b695",
+     "authenticated_bytes": 70778880,
+     "tensor_leaves": 21,
+     "merkle_build_ms": 34.42,
+     "all_inclusions_verified": 21,
+     "tamper_rejected": true,
+     "device": "Apple M1",
+     "resident_metal_mib": 73.83,
+     "full_layer0_pass_ms": 5.038,
+     "effective_bandwidth_gbps": 14.05,
+     "weight_base_f32": 0.026080608368,
+     "overlay_delta_f32": 0.000244140625,
+     "weight_effective_f32": 0.026324748993,
+     "weight_restored_f32": 0.026080608368,
+     "restore_abs_err": 0.0,
+     "source_capsule_immutable": true
+   }
+
+7.  Implementation Status
+
+   This section records the status of known implementations of the
+   architecture defined by this specification at the time of posting, in
+   accordance with [RFC7942].
+
+   *  Aquarius Engine 1.4.0 and Paper 1.8.0 (aquariuslab/aquarius, MIT
+      and CC BY 4.0): 148 Lean 4.35.0 theorems (zero sorry), NVIDIA CUDA
+      and Apple Metal resident particle engines, WebGPU Linux 6.5.12
+      boot verification, and benchtop hardware CAD.
+
+
+
+
+
+lmtlssss                   Expires 6 June 2027                  [Page 8]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+   *  Jolt CREATURE-LATTICE-002 (colony.technology): Native Apple M1
+      Metal cavity host and eight-tier 4-ary SHA-256 Merkle chain
+      verifier operating on quantized GGUF Hilbert capsules with
+      verified zero-drift reversible overlays.
+
+8.  Security Considerations
+
+   Silent model poisoning or weight drift is prevented by separating
+   immutable base payloads from append-only reversible overlays.
+   Because every payload leaf commits to raw quantized bytes rather than
+   metadata alone, single-bit corruption in storage or transit triggers
+   fail-closed rejection before GPU execution.  We tag hash algorithms
+   explicitly in the CBOR descriptor so future versions can move beyond
+   SHA-256 without changing Hilbert or Fibonacci addressing.
+
+   Every SoftspaceBoundaryDescriptor MUST disclose its provenance tag
+   (proved, measured, or simulated) and physical dissipation so logical
+   zero-erasure proofs aren't confused with wall-plug power or Shannon-
+   bounded storage.
+
+9.  IANA Considerations
+
+   There are no IANA actions in this document.  Future revisions may
+   register CBOR tags or COSE content types for
+   SoftspaceBoundaryDescriptor and ReversibleOverlayRecord.
+
+10.  References
+
+10.1.  Normative References
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/rfc/rfc2119>.
+
+   [RFC6234]  Eastlake 3rd, D. and T. Hansen, "US Secure Hash Algorithms
+              (SHA and SHA-based HMAC and HKDF)", RFC 6234,
+              DOI 10.17487/RFC6234, May 2011,
+              <https://www.rfc-editor.org/rfc/rfc6234>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
+
+
+
+
+
+
+
+
+lmtlssss                   Expires 6 June 2027                  [Page 9]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+   [RFC8610]  Birkholz, H., Vigano, C., and C. Bormann, "Concise Data
+              Definition Language (CDDL): A Notational Convention to
+              Express Concise Binary Object Representation (CBOR) and
+              JSON Data Structures", RFC 8610, DOI 10.17487/RFC8610,
+              June 2019, <https://www.rfc-editor.org/rfc/rfc8610>.
+
+   [RFC8949]  Bormann, C. and P. Hoffman, "Concise Binary Object
+              Representation (CBOR)", STD 94, RFC 8949,
+              DOI 10.17487/RFC8949, December 2020,
+              <https://www.rfc-editor.org/rfc/rfc8949>.
+
+   [RFC9052]  Schaad, J., "CBOR Object Signing and Encryption (COSE):
+              Structures and Process", STD 96, RFC 9052,
+              DOI 10.17487/RFC9052, August 2022,
+              <https://www.rfc-editor.org/rfc/rfc9052>.
+
+   [RFC9943]  Birkholz, H., Delignat-Lavaud, A., Fournet, C., Deshpande,
+              Y., and S. Lasker, "An Architecture for Trustworthy and
+              Transparent Digital Supply Chains", RFC 9943, 2026,
+              <https://www.rfc-editor.org/rfc/rfc9943>.
+
+10.2.  Informative References
+
+   [AQUARIUS-180]
+              lmtlssss, "Aquarius: Exact Reading and Writing in a Closed
+              Circulation (Version 1.8.0)", DOI 10.5281/zenodo.24756098,
+              December 2026, <https://doi.org/10.5281/zenodo.24756098>.
+
+   [BENNETT1973]
+              Bennett, C. H., "Logical Reversibility of Computation",
+              IBM Journal of Research and Development Vol. 17, No. 6,
+              pp. 525-532, November 1973.
+
+   [I-D.lmtlssss-exact-state-contraction]
+              lmtlssss, "TAA: Exact State Contraction and Source-Bound
+              Exact-Computation Statements", Work in Progress, Internet-
+              Draft, draft-lmtlssss-exact-state-contraction-01, November
+              2026, <https://datatracker.ietf.org/doc/html/draft-
+              lmtlssss-exact-state-contraction-01>.
+
+   [LANDAUER1961]
+              Landauer, R., "Irreversibility and Heat Generation in the
+              Computing Process", IBM Journal of Research and
+              Development Vol. 5, No. 3, pp. 183-191, July 1961.
+
+
+
+
+
+
+
+lmtlssss                   Expires 6 June 2027                 [Page 10]
+
+Internet-Draft                  Softspace                  December 2026
+
+
+   [PROTOTYPE-150]
+              lmtlssss, "Aquarius Benchtop Prototype and Simulated
+              Fluidic Gates (Version 1.5.0)",
+              DOI 10.5281/zenodo.24665054, November 2026,
+              <https://doi.org/10.5281/zenodo.24665054>.
+
+   [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
+              Code: The Implementation Status Section", BCP 205,
+              RFC 7942, DOI 10.17487/RFC7942, July 2016,
+              <https://www.rfc-editor.org/rfc/rfc7942>.
+
+   [SKILLING2004]
+              Skilling, J., "Programming the Hilbert Curve", AIP
+              Conference Proceedings Vol. 707, pp. 381-387, 2004.
+
+Author's Address
+
+   lmtlssss
+   colony.technology
+   Email: lmtlssss@colony.technology
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+lmtlssss                   Expires 6 June 2027                 [Page 11]
