@@ -15,7 +15,7 @@ Boundary-locked reversible state spaces, quotient spine execution, and verifiabl
 
 Working directly at the level of exact reversible state gives one quotient spine liberty of form across four distinct, tagged regimes:
 
-- **Stock GPU Native Kernels (measured):** Fixed `22.04 mJ` Tesla T4 boundary pass (`4.17x` faster than matched bit-sliced CUDA; `2.50x` on Apple M1 Metal), `10^15` exact 64-bit CRT transitions across `12` Theorem A17 channels (`4.76e10 TOPS/W`), `57.585` lossless bits/particle in Pass H, `1.028x` native `u32` DRAM efficiency in Pass I, and `405x` Theorem A0 contraction on EPFL `twenty`.
+- **Stock GPU Native Kernels (measured):** Fixed `22.04 mJ` Tesla T4 boundary pass (`4.17x` faster than matched bit-sliced CUDA; `2.50x` on Apple M1 Metal), `10^15` exact 64-bit CRT transitions across `12` Theorem A17 channels (`4.76e10 TOPS/W`), `57.585` lossless bits/particle in Pass H, `1.028x` native `u32` DRAM efficiency in Pass I, `405x` Theorem A0 contraction on EPFL `twenty`, and `particleaccelerator` Softspace v2 saturating `12.72 GiB` Tesla T4 GDDR6 with `853,876,080` particles (`8.5388e23` reversible A17 transitions in `122.33 ms` at `223.36 GB/s`, `0` inverse errors), `16,777,216` embedded-clock `tau: 0->128->0` SHA-256d fibers (`0` restore errors), and `1.5965 GH/s` `LOP3` throughput (`5.56x` naive; `240.83 MH/s` on Apple M1 Metal).
 - **Legacy Binary ISA Compatibility (measured):** Unmodified RV32IMA Linux 6.5.12 cold boot in WebGPU in `57.7 s` (`41,667` core junctions, `671,088,512` RAM junctions, `7 / 7` SHA-256 checkpoints across `51,304,055` instructions).
 - **Verifiable Cavity Memory (measured):** `CREATURE-LATTICE-002` on Apple M1 Metal mapping `21` authentic quantized tensor leaves (`70,778,880` bytes, `247.726M` weights from `DeepSeek-V4.1-Flash-1017` `layer0`) into `73.83 MiB` unified GPU memory with `34.42 ms` eight-tier 4-ary SHA-256 Merkle sealing, `5.038 ms` fused Metal pass (`14.05 GB/s`), and zero-drift reversible overlays (`restore_abs_err = 0.0`).
 - **Physical Resonator Hardware (300 K 3D simulation):** `240 x 80 mm` benchtop cast-PMMA $D_{12}$ ring (`Prototype 1.5.0`, DOI `10.5281/zenodo.24665054`) and 300 K 1 L monocrystalline sapphire resonator simulation (`11.7M TOPS/W` gate-level, `23,400 TOPS/W` gross INT8 at `2 W` static perimeter power).
@@ -35,7 +35,7 @@ The specification provides deterministic CBOR (RFC 8949), `COSE_Sign1` (RFC 9052
 
 ## Connected Stack
 
-- **Aquarius Core (Paper 1.8.0, 148 Lean 4 proofs, Engine 1.4.0):** https://github.com/aquariuslab/aquarius (DOI `10.5281/zenodo.24756098`)
+- **Aquarius Core (Paper 1.9.0, 159 Lean 4.35.0 proofs across 19 modules, Engine 1.4.0):** https://github.com/aquariuslab/aquarius (DOI `10.5281/zenodo.24807975`, Concept DOI `10.5281/zenodo.24620018`)
 - **TAA Exact State Contraction (IETF `draft-lmtlssss-exact-state-contraction-01`):** https://datatracker.ietf.org/doc/draft-lmtlssss-exact-state-contraction/
 - **pricklypair (keyless boundary authority):** https://github.com/colony-technology/pricklypair
 - **httpc (conjugate state transfer, v0.3.0):** https://github.com/colony-technology/httpc
